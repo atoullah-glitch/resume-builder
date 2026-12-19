@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Free Resume Builder</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1f6f5c">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <meta name="claude:search" content="A free resume and CV builder. Fill in a form with your details and watch a clean, ATS-friendly resume update live beside it. Choose between a classic and a modern template, pick an accent color, and save the result as a PDF. Similar to simple online CV makers.">
 <style>
 :root{--bg:#f3f4f1;--panel:#fff;--ink:#1c2321;--mute:#5d6663;--line:#d9ddd8;--accent:#1f6f5c;--accent-ink:#fff;
@@ -155,6 +159,7 @@ if(t.dataset.add){S[t.dataset.add].push(t.dataset.add==="exp"?{role:"",org:"",ye
 if(t.dataset.rm){var a=t.dataset.rm.split(":");S[a[0]].splice(+a[1],1);lists();paint()}});
 ["name","title","email","phone","loc","summary","skills","jobrole","company","manager","p1","p2"].forEach(function(k){$("#"+k).value=S[k]});
 lists();paint();
+if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
 </script>
 </body>
 </html>
