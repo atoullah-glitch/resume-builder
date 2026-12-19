@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Free Resume Builder</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1f6f5c">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="claude:search" content="A free resume and CV builder. Fill in a form with your details and watch a clean, ATS-friendly resume update live beside it. Choose between a classic and a modern template, pick an accent color, and save the result as a PDF. Similar to simple online CV makers.">
+<style>
+:root{--bg:#f3f4f1;--panel:#fff;--ink:#1c2321;--mute:#5d6663;--line:#d9ddd8;--accent:#1f6f5c;--accent-ink:#fff;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#151a18;--panel:#1e2523;--ink:#e8ece9;--mute:#9aa5a0;--line:#33403b;--accent:#5fbfa5;--accent-ink:#0f1a16}}
+:root[data-theme="dark"]{--bg:#151a18;--panel:#1e2523;--ink:#e8ece9;--mute:#9aa5a0;--line:#33403b;--accent:#5fbfa5;--accent-ink:#0f1a16}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{display:grid;grid-template-columns:minmax(300px,420px) 1fr;gap:20px;max-width:1200px;margin:0 auto;padding:16px}
+@media (max-width:820px){.wrap{grid-template-columns:1fr}}
+h1{font-size:1.25rem;margin:0 0 4px}
+.sub{color:var(--mute);margin:0 0 14px;font-size:.9rem}
+.form{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+fieldset{border:0;border-top:1px solid var(--line);margin:14px 0 0;padding:12px 0 0}
+legend{font-weight:600;padding:0 6px 0 0}
+label{display:block;font-size:.85rem;color:var(--mute);margin:8px 0 3px}
+input,textarea,select{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px}
+input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+textarea{min-height:70px;resize:vertical}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.item{border:1px solid var(--line);border-radius:8px;padding:10px;margin-top:10px}
+button{font:inherit;cursor:pointer;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:7px 12px}
+button.add{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);margin-top:10px}
+button.rm{float:right;font-size:.8rem;padding:3px 8px}
+input[type=color]{padding:2px;height:38px}
+.preview-col{min-width:0}
+.paper-scroll{overflow-x:auto}
+.paper{background:#fff;color:#1a1a1a;font-family:Georgia,"Times New Roman",serif;line-height:1.4;padding:36px 40px;min-height:640px;border:1px solid var(--line);border-radius:4px;box-shadow:0 2px 12px rgba(0,0,0,.12);width:640px;margin:0 auto;--a:#1f6f5c}
+.paper h2{font-size:1.05rem;margin:18px 0 6px;padding-bottom:3px;border-bottom:1.5px solid var(--a);color:var(--a)}
+.paper .nm{font-size:1.9rem;font-weight:700;margin:0;line-height:1.1}
+.paper .ti{font-size:1.05rem;color:#444;margin:2px 0 0}
+.paper .ct{font-size:.85rem;color:#444;margin-top:6px}
+.paper .hd{display:flex;justify-content:space-between;gap:12px;font-weight:700}
+.paper .hd span:last-child{font-weight:400;color:#555;white-space:nowrap}
+.paper .og{color:#444;font-style:italic;font-size:.92rem}
+.paper ul{margin:4px 0 0;padding-left:18px}
+.paper li{margin:2px 0;font-size:.93rem}
+.paper p{margin:0;font-size:.93rem}
+.paper .blk{margin-top:10px}
+.paper.t-modern{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:0}
+.paper.t-modern .top{background:var(--a);color:#fff;padding:30px 40px}
+.paper.t-modern .top .ti,.paper.t-modern .top .ct{color:#ffffffe0}
+.paper.t-modern .body{padding:8px 40px 36px}
+.paper.t-modern h2{border:0;font-size:.95rem;letter-spacing:.02em}
+.paper.t-bold{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;border-left:10px solid var(--a);padding-left:32px}
+.paper.t-bold .nm{font-size:2.3rem;letter-spacing:-.02em}
+.paper.t-bold h2{border:0;background:var(--a);color:#fff;padding:3px 8px;font-size:.9rem;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.paper.t-modern .lt{padding:30px 40px}
+.lt p{margin:0 0 10px;font-size:.95rem}
+.lt .dt{margin:18px 0 12px;color:#555;font-size:.9rem}
+.ctl{margin-bottom:10px}
+.hint{font-size:.82rem;color:var(--mute);margin:10px 0 0}
+@media print{
+@page{margin:14mm}
+body{background:#fff}
+.form,.ctl,.hint,h1,.sub{display:none!important}
+.wrap{display:block;padding:0;max-width:none}
+.paper{border:0;box-shadow:none;border-radius:0;min-height:0;min-width:0;padding:0}
+.paper.t-modern .top{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+
+.tabs{display:flex;gap:6px;overflow-x:auto;margin:0 0 10px;padding-bottom:4px}
+.tabs button{white-space:nowrap}
+.tabs button[aria-selected=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+::placeholder{font-style:italic;color:var(--mute);opacity:.8}
+.res{list-style:none;padding:0;margin:12px 0 0}
+.res li{border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin-top:8px;font-size:.92rem}
+.res b{display:inline-block;min-width:3.4em;margin-right:6px}
+.res .fix b{color:#c0392b}.res .tip b{color:#b7791f}.res .ok b{color:var(--accent)}
+.sum{margin-top:12px;font-weight:600}
+@media (min-width:821px){.tabs [data-t="preview"]{display:none}}
+@media (max-width:820px){.preview-col{display:none}body[data-tab="preview"] .preview-col{display:block}body[data-tab="preview"] .form{display:none}}
+@media print{.tabs{display:none!important}.preview-col{display:block!important}}
+@media (max-width:480px){.row{grid-template-columns:1fr}.paper.t-modern .top,.paper.t-modern .lt{padding-left:28px;padding-right:28px}}
+@media (max-width:820px){.tabs{flex-wrap:wrap;overflow:visible}}
+@media print{.paper{width:auto!important;zoom:1!important;margin:0!important}}
+.nav{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:18px}
+.nav .add{margin-top:0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div>
+<h1>Resume builder</h1>
+<p class="sub">Fill in your details. Your resume updates on the right.</p>
+<div class="tabs" role="tablist"><button type="button" data-t="about">About you</button><button type="button" data-t="exp">Experience</button><button type="button" data-t="edu">Education</button><button type="button" data-t="skills">Skills</button><button type="button" data-t="letter">Cover letter</button><button type="button" data-t="check">Check resume</button><button type="button" data-t="preview">Preview</button></div>
+<div class="form" id="form">
+<section data-pane="about">
+<div class="row"><div><label for="tpl">Template</label><select id="tpl"><option value="classic">Classic</option><option value="modern">Modern</option><option value="bold">Bold</option></select></div>
+<div><label for="acc">Accent color</label><input type="color" id="acc" value="#1f6f5c"></div></div>
+<label for="name">Full name</label><input id="name" data-k="name" autocomplete="name">
+<label for="title">Job title or target role</label><input id="title" data-k="title">
+<div class="row"><div><label for="email">Email</label><input id="email" data-k="email" type="email" autocomplete="email"></div>
+<div><label for="phone">Phone</label><input id="phone" data-k="phone" type="tel" autocomplete="tel"></div></div>
+<label for="loc">Location</label><input id="loc" data-k="loc">
+<label for="summary">Short summary</label><textarea id="summary" data-k="summary"></textarea>
+</section>
+<section data-pane="exp" hidden><div id="exp"></div><button class="add" type="button" data-add="exp">Add experience</button></section>
+<section data-pane="edu" hidden><div id="edu"></div><button class="add" type="button" data-add="edu">Add education</button></section>
+<section data-pane="skills" hidden><label for="skills">Your skills</label><textarea id="skills" data-k="skills"></textarea></section>
+<section data-pane="letter" hidden>
+<label for="jobrole">Role you’re applying for</label><input id="jobrole" data-k="jobrole">
+<div class="row"><div><label for="company">Company</label><input id="company" data-k="company"></div>
+<div><label for="manager">Hiring manager (optional)</label><input id="manager" data-k="manager"></div></div>
+<label for="p1">Opening: why this role</label><textarea id="p1" data-k="p1"></textarea>
+<label for="p2">Middle: why you’re a good fit</label><textarea id="p2" data-k="p2"></textarea>
+</section>
+<section data-pane="check" hidden>
+<p class="sub">Upload your resume (PDF, DOCX or TXT) or paste its text. It is read on your device and not sent anywhere. PDF and DOCX readers need an internet connection.</p>
+<label for="rf">Upload a file</label><input type="file" id="rf" accept=".pdf,.docx,.txt">
+<label for="rt">Or paste your resume text</label><textarea id="rt" style="min-height:140px"></textarea>
+<button class="add" type="button" id="runcheck">Check my resume</button>
+<div class="sum" id="sum"></div><ul class="res" id="res"></ul>
+</section>
+</div>
+</div>
+<div class="preview-col">
+<div class="ctl row"><button type="button" data-view="resume">Resume</button><button type="button" data-view="letter">Cover letter</button></div>
+<div class="paper-scroll"><div class="paper" id="paper"></div></div>
+<p class="hint">To save as a PDF, use the Export menu on this page and choose PDF. On your own hosted copy, use your browser’s Print option and choose Save as PDF.</p>
+</div>
+</div>
+<script>
+var S={name:"",title:"",email:"",phone:"",loc:"",summary:"",skills:"",exp:[{role:"",org:"",years:"",bullets:""}],edu:[{school:"",degree:"",years:""}],tpl:"classic",acc:"#1f6f5c",view:"resume",jobrole:"",company:"",manager:"",p1:"",p2:"",tab:"about"};
+var $=function(s){return document.querySelector(s)};
+function esc(t){return String(t||"").replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function lists(){
+$("#exp").innerHTML=S.exp.map(function(e,i){return '<div class="item"><button class="rm" type="button" data-rm="exp:'+i+'">Remove</button>'+
+'<label>Role</label><input data-l="exp" data-i="'+i+'" data-f="role" value="'+esc(e.role)+'">'+
+'<div class="row"><div><label>Company</label><input data-l="exp" data-i="'+i+'" data-f="org" value="'+esc(e.org)+'"></div>'+
+'<div><label>Dates</label><input data-l="exp" data-i="'+i+'" data-f="years" value="'+esc(e.years)+'"></div></div>'+
+'<label>What you did (one point per line)</label><textarea data-l="exp" data-i="'+i+'" data-f="bullets">'+esc(e.bullets)+'</textarea></div>'}).join("");
+$("#edu").innerHTML=S.edu.map(function(e,i){return '<div class="item"><button class="rm" type="button" data-rm="edu:'+i+'">Remove</button>'+
+'<label>School</label><input data-l="edu" data-i="'+i+'" data-f="school" value="'+esc(e.school)+'">'+
+'<div class="row"><div><label>Qualification</label><input data-l="edu" data-i="'+i+'" data-f="degree" value="'+esc(e.degree)+'"></div>'+
+'<div><label>Dates</label><input data-l="edu" data-i="'+i+'" data-f="years" value="'+esc(e.years)+'"></div></div></div>'}).join("")}
+function paint(){
+var p=$("#paper");p.className="paper t-"+S.tpl;p.style.setProperty("--a",S.acc);
+document.querySelectorAll("[data-view]").forEach(function(b){var on=b.dataset.view===S.view;b.style.background=on?"var(--accent)":"";b.style.color=on?"var(--accent-ink)":""});
+var ex=S.exp.filter(function(e){return e.role||e.org||e.bullets}),ed=S.edu.filter(function(e){return e.school||e.degree});var ct=[S.email,S.phone,S.loc].filter(Boolean).map(esc).join(" | ");
+var head='<h1 class="nm">'+esc(S.name||"Your name")+'</h1>'+(S.title?'<div class="ti">'+esc(S.title)+'</div>':'')+(ct?'<div class="ct">'+ct+'</div>':'');
+if(S.view==="letter"){var d=new Date().toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"});
+p.innerHTML='<div class="lt">'+head+'<div class="dt">'+d+'</div>'+(S.jobrole?'<p><b>Application for '+esc(S.jobrole)+(S.company?' at '+esc(S.company):'')+'</b></p>':'')+'<p>Dear '+esc(S.manager||"Hiring Manager")+',</p>'+(S.p1?'<p>'+esc(S.p1)+'</p>':'')+(S.p2?'<p>'+esc(S.p2)+'</p>':'')+'<p>Thank you for your time and consideration. I would welcome the chance to discuss how I can contribute'+(S.company?' to '+esc(S.company):'')+'.</p><p>Sincerely,<br>'+esc(S.name)+'</p></div>';return}
+var b="";
+if(S.summary)b+='<h2>Summary</h2><p>'+esc(S.summary)+'</p>';
+if(ex.length)b+='<h2>Experience</h2>'+ex.map(function(e){
+var li=(e.bullets||"").split("\n").filter(function(x){return x.trim()}).map(function(x){return "<li>"+esc(x)+"</li>"}).join("");
+return '<div class="blk"><div class="hd"><span>'+esc(e.role)+'</span><span>'+esc(e.years)+'</span></div><div class="og">'+esc(e.org)+'</div>'+(li?'<ul>'+li+'</ul>':'')+'</div>'}).join("");
+if(ed.length)b+='<h2>Education</h2>'+ed.map(function(e){
+return '<div class="blk"><div class="hd"><span>'+esc(e.school)+'</span><span>'+esc(e.years)+'</span></div><div class="og">'+esc(e.degree)+'</div></div>'}).join("");
+var sk=(S.skills||"").split(",").map(function(x){return x.trim()}).filter(Boolean);
+if(sk.length)b+='<h2>Skills</h2><p>'+sk.map(esc).join(", ")+'</p>';
+p.innerHTML=S.tpl==="modern"?'<div class="top">'+head+'</div><div class="body">'+b+'</div>':head+b}
+document.addEventListener("input",function(e){var t=e.target;
+if(t.dataset.k){S[t.dataset.k]=t.value}
+else if(t.dataset.l){S[t.dataset.l][+t.dataset.i][t.dataset.f]=t.value}
+else if(t.id==="tpl"){S.tpl=t.value}
+else if(t.id==="acc"){S.acc=t.value}
+paint()});
+document.addEventListener("click",function(e){var t=e.target;
+if(t.dataset.view){S.view=t.dataset.view;paint()}
+if(t.dataset.add){S[t.dataset.add].push(t.dataset.add==="exp"?{role:"",org:"",years:"",bullets:""}:{school:"",degree:"",years:""});lists();ph();paint()}
+if(t.dataset.rm){var a=t.dataset.rm.split(":");S[a[0]].splice(+a[1],1);lists();ph();paint()}});
+["name","title","email","phone","loc","summary","skills","jobrole","company","manager","p1","p2"].forEach(function(k){$("#"+k).value=S[k]});
+var PH={name:"Input your full name here",title:"Input the job title you want here",email:"Input your email here",phone:"Input your phone number here",loc:"Input your city and country here",summary:"Input a 2 to 3 sentence summary of yourself here",skills:"Input your skills here, separated by commas",jobrole:"Input the role you are applying for here",company:"Input the company name here",manager:"Input the hiring manager’s name here",p1:"Input why you want this role here",p2:"Input why you are a good fit here",role:"Input your job title here",org:"Input the company name here",years:"Input dates here, e.g. 2024 – 2026",bullets:"Input one point per line here",school:"Input your school here",degree:"Input your qualification here"};
+function ph(){document.querySelectorAll("[data-k],[data-f]").forEach(function(el){el.placeholder=PH[el.dataset.k||el.dataset.f]||"Input here"});$("#rt").placeholder="Input or paste your resume text here"}
+function setTab(t){S.tab=t;document.body.dataset.tab=t;
+document.querySelectorAll("[data-pane]").forEach(function(x){x.hidden=x.dataset.pane!==t});
+document.querySelectorAll("[data-t]").forEach(function(b){b.setAttribute("aria-selected",b.dataset.t===t)});
+if(t==="letter")S.view="letter";else if(t!=="check"&&t!=="preview")S.view="resume";
+paint();fit()}
+function fit(){var w=$(".paper-scroll").clientWidth;$("#paper").style.zoom=(w&&w<640)?w/640:1}
+window.addEventListener("resize",fit);
+document.addEventListener("click",function(e){var t=e.target.closest("[data-t]");if(t)setTab(t.dataset.t)});
+var LIBS={mam:"https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.4.2/mammoth.browser.min.js",pdf:"https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js",pdfw:"https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"};
+function loadScript(u){return new Promise(function(ok,no){var x=document.createElement("script");x.src=u;x.onload=ok;x.onerror=function(){no(new Error("load"))};document.head.appendChild(x)})}
+async function readFile(f){var n=f.name.toLowerCase();
+if(/\.txt$/.test(n))return f.text();
+var buf=await f.arrayBuffer();
+if(/\.docx$/.test(n)){if(!window.mammoth)await loadScript(LIBS.mam);return (await mammoth.extractRawText({arrayBuffer:buf})).value}
+if(/\.pdf$/.test(n)){if(!window.pdfjsLib)await loadScript(LIBS.pdf);pdfjsLib.GlobalWorkerOptions.workerSrc=LIBS.pdfw;
+var d=await pdfjsLib.getDocument({data:buf}).promise,out="";
+for(var i=1;i<=d.numPages;i++){var c=await (await d.getPage(i)).getTextContent(),last=null,line="";
+c.items.forEach(function(it){var y=it.transform[5];if(last!==null&&Math.abs(y-last)>3){out+=line+"\n";line=""}line+=it.str+" ";last=y});out+=line+"\n"}
+return out}
+throw new Error("type")}
+function check(T){var r=[],add=function(t,m){r.push({t:t,m:m})};T=T.replace(/\r/g,"");
+var lines=T.split("\n").map(function(x){return x.trim()}).filter(Boolean),low=T.toLowerCase(),words=(T.match(/\S+/g)||[]).length;
+if(T.trim().length<60){add("fix","I couldn’t read any text. The file may be a scanned image. Export it as a text-based PDF, or upload a DOCX or TXT.");return r}
+var em=T.match(/[\w.+-]+@[\w-]+\.[\w.]+/);
+if(!em)add("fix","No email address found. Employers need a way to reach you.");
+else if(/\d{4,}|sexy|cool|baby|boy|girl|king|queen|lover/i.test(em[0].split("@")[0]))add("tip","Your email ("+em[0]+") may look unprofessional. A simple name-based address works best.");
+if(!/\+?\d[\d\s().-]{8,}\d/.test(T))add("fix","No phone number found.");
+if(!/experience|employment|work history|internship|volunteer|projects?/.test(low))add("tip","No experience section found. Students can list internships, projects, volunteering or leadership roles.");
+if(!/education|university|college|school|b\.?sc|diploma/.test(low))add("fix","No education section found.");
+if(!/skills|competenc/.test(low))add("fix","No skills section found. Add one so employers and screening software can match you to jobs.");
+if(!/summary|objective|profile|about me/.test(low))add("tip","No short summary at the top. Two or three sentences about you and your goal help.");
+if(!/(19|20)\d\d/.test(T))add("fix","No dates found. Add years to your education and experience.");
+if(words<150)add("tip","Your resume is quite short ("+words+" words). Add more detail on what you did and achieved.");
+if(words>700)add("tip","Your resume is long ("+words+" words). Aim for one page, or two at most.");
+var pr=(T.match(/\b(i|my|me)\b/gi)||[]).length;
+if(pr>3)add("tip","You use I, my or me "+pr+" times. Resumes read better without them, e.g. “Led a team of 5”.");
+["responsible for","hard worker","hardworking","team player","references available","references on request","detail-oriented","go-getter","think outside the box","results-driven","self-motivated"].forEach(function(c){if(low.indexOf(c)>-1)add("tip","“"+c+"” is a common cliché. Replace it with a specific example.")});
+var typos={recieve:"receive",experiance:"experience",responsibilty:"responsibility",seperate:"separate",definately:"definitely",managment:"management",sucessful:"successful",adress:"address",knowlege:"knowledge",lenguage:"language",comunication:"communication",enviroment:"environment"};
+Object.keys(typos).forEach(function(k){if(low.indexOf(k)>-1)add("fix","Spelling: “"+k+"” should be “"+typos[k]+"”.")});
+var rw=T.match(/\b([A-Za-z]{2,})\s+\1\b/i);if(rw)add("fix","Repeated word: “"+rw[0]+"”.");
+if(/(^|\s)i(\s|$)/m.test(T))add("fix","A lowercase “i” was found. Write it as “I”.");
+if(!/\d+%|\d+\+|[$₦£€]|\bincreased\b|\breduced\b|\bsaved\b/i.test(T))add("tip","No results or numbers found. Add some where you can, e.g. “served 40 customers a day”.");
+if(/marital status|date of birth|\bdob\b|religion|state of origin|gender:/i.test(T))add("tip","You list personal details such as marital status, birth date or religion. Many employers don’t need these, so consider removing them.");
+lines.forEach(function(l){if(l.split(/\s+/).length>45)add("tip","Long block of text: “"+l.slice(0,50)+"…”. Break it into short bullet points.");
+if(/^[•\-*▪]?\s*(helped|worked on|did|was responsible)\b/i.test(l))add("tip","Weak start: “"+l.slice(0,50)+"”. Begin with a strong verb such as led, built, organised or improved.")});
+if(!r.some(function(x){return x.t==="fix"}))add("ok","No major errors found. Nice work.");
+return r}
+$("#runcheck").addEventListener("click",async function(){var sum=$("#sum"),res=$("#res");res.innerHTML="";sum.textContent="Reading your resume…";
+try{var f=$("#rf").files[0],txt=$("#rt").value;if(f)txt=await readFile(f);
+if(!txt||!txt.trim()){sum.textContent="Upload a file or paste your resume text first.";return}
+var r=check(txt),nf=r.filter(function(x){return x.t==="fix"}).length,nt=r.filter(function(x){return x.t==="tip"}).length;
+sum.textContent=nf+" to fix, "+nt+" suggestions";
+res.innerHTML=r.map(function(x){return '<li class="'+x.t+'"><b>'+(x.t==="fix"?"Fix":x.t==="tip"?"Tip":"Good")+'</b>'+esc(x.m)+'</li>'}).join("")}
+catch(e){sum.textContent="I couldn’t open that file. Check it is a PDF, DOCX or TXT, that you are online, or paste the text instead."}});
+var ORD=["about","exp","edu","skills","letter"];
+ORD.forEach(function(k,i){var sec=document.querySelector('[data-pane="'+k+'"]'),n=document.createElement("div"),last=i===ORD.length-1;n.className="nav";
+n.innerHTML=(i?'<button type="button" data-go="'+ORD[i-1]+'">Back</button>':'<span></span>')+'<button type="button" class="add" data-go="'+(last?"submit":ORD[i+1])+'">'+(last?"Submit":"Next")+'</button>';sec.appendChild(n)});
+document.addEventListener("click",function(e){var g=e.target.closest("[data-go]");if(!g)return;var t=g.dataset.go,wide=innerWidth>820;
+if(t==="submit"){S.view="resume";if(wide){paint();$("#paper").scrollIntoView({behavior:"smooth"});return}setTab("preview")}else setTab(t);
+scrollTo(0,0)});
+lists();ph();setTab(S.tab);
+if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
+</script>
+</body>
+</html>
